@@ -502,7 +502,6 @@
       <div class="price-row">
         <span class="price-big" id="price-display">$65</span>
         <span class="price-unit">/ session</span>
-        <span class="price-was" id="was-price" style="display:none;">$65</span>
       </div>
       <ul>
         <li>Four-session package — select exactly four session times</li>
@@ -513,19 +512,13 @@
         <li>Invoiced through PayPal · Visa, Mastercard, Amex, Discover accepted</li>
       </ul>
 
-      <div class="promo-row">
-        <input type="text" id="promo-input" aria-label="Discount code" placeholder="Discount code">
-        <button type="button" onclick="applyPromo()">Apply</button>
-      </div>
-      <div id="promo-msg" role="status" aria-live="polite"></div>
-
       <div class="total-line" style="border-top:none;padding-top:0;flex-direction:column;gap:8px;align-items:stretch;">
         <div style="display:flex;justify-content:space-between;font-weight:400;color:var(--muted);font-size:0.92rem;">
           <span>Due today — sessions 1 &amp; 2</span>
           <span id="payment1-display">$130</span>
         </div>
         <div style="display:flex;justify-content:space-between;font-weight:400;color:var(--muted);font-size:0.92rem;">
-          <span>Then $130 after every 2 sessions</span>
+          <span>PayPal invoice after session 2 — sessions 3 &amp; 4</span>
           <span id="payment2-display">$130</span>
         </div>
       </div>
@@ -545,7 +538,7 @@
     <div class="policy-grid">
       <div class="policy-card">
         <h3>The 4-session minimum &amp; how billing works</h3>
-        <p>Every sign-up books exactly four sessions — enough runway to make meaningful progress without paying for the full package up front. You pay $130 for sessions 1 and 2 when you book. The remaining $130 covers sessions 3 and 4 and is charged according to the payment authorization completed through PayPal.</p>
+        <p>Every sign-up books exactly four sessions — enough runway to make meaningful progress without paying for the full package up front. You pay $130 for sessions 1 and 2 when you book. After session 2, we’ll email a separate $130 PayPal invoice for sessions 3 and 4. Please pay it before session 3. We don’t save your card or charge it automatically.</p>
       </div>
       <div class="policy-card">
         <h3>Rescheduling</h3>
@@ -577,7 +570,7 @@
     </details>
     <details>
       <summary>How does payment work?</summary>
-      <p>The four-session package is paid in two parts. $130 covers sessions 1 and 2 and is paid when you book. The remaining $130 covers sessions 3 and 4 and is charged using the payment authorization completed through PayPal. Visa, Mastercard, Amex and Discover are accepted; no PayPal account is required.</p>
+      <p>The four-session package is paid in two parts. $130 covers sessions 1 and 2 and is paid when you book. After session 2, we’ll email a $130 PayPal invoice for sessions 3 and 4. Please pay it before session 3. We don’t save your card or charge it automatically. Visa, Mastercard, Amex and Discover are accepted; no PayPal account is required.</p>
     </details>
     <details>
       <summary>How do we join the Google Meet?</summary>
@@ -662,10 +655,7 @@
           <div id="session-list" role="region" aria-labelledby="sessions-label" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
-        <div class="full">
-          <label for="form-promo">Discount code (optional)</label>
-          <input type="text" id="form-promo" placeholder="Enter code if you have one">
-        </div>
+        <p class="full" style="margin:0;font-size:.85rem;">Payments for Math Is a Language Tutoring are processed through PayPal. Your receipt may show <strong>The Up And Up Chess Club</strong>.</p>
 
         <button type="submit" id="submit-btn">Continue to Payment — <span id="pay-now-amount">$130</span> due today</button>
         <div id="form-msg" role="status" aria-live="polite"></div>
@@ -914,10 +904,6 @@
   /* ---------- Pricing display ---------- */
   const SESSION_PRICE = 65;
   const SESSIONS = 4;
-  const DISCOUNTED_PRICE = 60;
-  const DISCOUNT_CODE = "FAMILY15";
-
-  let currentPerSession = SESSION_PRICE;
 
   /* The deployed backend currently supports one four-session package. */
   function billableCount(){
@@ -935,40 +921,13 @@
     const p2 = document.getElementById('payment2-display');
     if (totalDisplay) totalDisplay.textContent = "$" + total + " over " + blocks + " payment" + (blocks === 1 ? "" : "s");
     if (p1) p1.textContent = "$" + dueToday;
-    if (p2) p2.textContent = (blocks > 1 ? "\u00d7 " + (blocks - 1) + " more" : "\u2014");
+    if (p2) p2.textContent = "$" + (total - dueToday);
     const payNow = document.getElementById('pay-now-amount');
     if (payNow) payNow.textContent = "$" + dueToday;
   }
 
   function refreshPricing(){
-    setAmounts(currentPerSession);
-  }
-
-  function applyPromo(){
-    const input = document.getElementById('promo-input').value.trim().toUpperCase();
-    const msg = document.getElementById('promo-msg');
-    const priceDisplay = document.getElementById('price-display');
-    const wasPrice = document.getElementById('was-price');
-
-    if(input === DISCOUNT_CODE){
-      priceDisplay.textContent = "$" + DISCOUNTED_PRICE;
-      wasPrice.style.display = "inline";
-      currentPerSession = DISCOUNTED_PRICE;
-      setAmounts(DISCOUNTED_PRICE);
-      document.getElementById('form-promo').value = input;
-      msg.textContent = "Code applied — $" + DISCOUNTED_PRICE + "/session locked in.";
-      msg.className = "ok";
-    } else if(input.length === 0){
-      msg.textContent = "Enter a code to apply.";
-      msg.className = "bad";
-    } else {
-      priceDisplay.textContent = "$" + SESSION_PRICE;
-      wasPrice.style.display = "none";
-      currentPerSession = SESSION_PRICE;
-      setAmounts(SESSION_PRICE);
-      msg.textContent = "That code isn't valid.";
-      msg.className = "bad";
-    }
+    setAmounts(SESSION_PRICE);
   }
 
   /* ---------- Submit → create package → PayPal ---------- */
@@ -1008,7 +967,6 @@
           student_grade: document.getElementById('grade-level').value,
           subject: document.getElementById('subject').value,
           notes: document.getElementById('notes').value,
-          discount_code: document.getElementById('form-promo').value,
           payment_method: "paypal",
           sessions: chosenSessions,
           return_url: pageUrl + "?paypal=return",
